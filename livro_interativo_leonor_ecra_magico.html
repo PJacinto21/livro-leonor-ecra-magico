@@ -79,7 +79,7 @@ prev.onclick=()=>{if(index>0){index--;render()}};
 next.onclick=()=>{if(index===pages.length-1){index=0;qi=0}else index++;render()};
 render();
 
-const musicButton=document.getElementById('music-toggle');
+const musicButton=document.createElement('button');
 let audioCtx=null, musicTimer=null, musicOn=false, noteStep=0;
 const melody=[659.25,587.33,523.25,587.33,659.25,659.25,659.25,0,
               587.33,587.33,587.33,0,659.25,783.99,783.99,0,
