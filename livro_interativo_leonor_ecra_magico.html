@@ -40,7 +40,6 @@ button:disabled{opacity:.35;cursor:not-allowed}
  </section>
  <div class="dots" id="dots"></div>
  <div class="controls"><button class="prev" id="prev" disabled>← Anterior</button><button class="next" id="next">Começar a ler →</button></div>
- <p style="text-align:center;font-size:12px;color:#667085;margin:10px 0 0">A música começa no primeiro toque ou clique no livro.</p>
 </main>
 <script>
 const pages=[["Capa", "A Leonor e o Ecrã Mágico", "Uma aventura para descobrir que nem tudo o que aparece no ecrã é real!", 0, 0], ["Página 1", "Uma surpresa especial", "A Leonor adora brincar, ouvir histórias e descobrir coisas novas. Um dia, a mãe convida-a a ver uma história no tablet.", 1, 0], ["Página 2", "O mundo da fantasia", "No ecrã aparecem um dragão cor-de-rosa, uma fada e um unicórnio. A mãe explica que nas histórias há fantasia e imaginação.", 2, 0], ["Página 3", "Uma coisa inesperada", "Surge uma mensagem a oferecer um presente. A Leonor não carrega: chama a mãe, porque não conhece aquela mensagem.", 3, 0], ["Página 4", "O segredo bem guardado", "A Leonor não partilha o nome, a morada nem fotografias com desconhecidos. São informações pessoais que devemos proteger.", 0, 1], ["Página 5", "Os olhinhos precisam de descansar", "Chegou a hora de fazer uma pausa. A Leonor desliga o tablet e vai brincar, saltar e dançar no jardim.", 1, 1], ["Página 6", "Uma descoberta maravilhosa", "A Leonor percebe que pode aprender e divertir-se com os ecrãs, mas deve usá-los com cuidado e pedir ajuda a um adulto de confiança.", 2, 1], ["O que aprendemos?", "As regras da Leonor", "Nem tudo o que vemos é real. Não carregamos em coisas desconhecidas. Não partilhamos dados pessoais. Fazemos pausas. Pedimos ajuda a um adulto.", 3, 1], ["Jogo final", "Vamos testar o que aprendemos?", "Responde às três perguntas e descobre se és um explorador digital cuidadoso!", 3, 1]];
@@ -79,65 +78,7 @@ prev.onclick=()=>{if(index>0){index--;render()}};
 next.onclick=()=>{if(index===pages.length-1){index=0;qi=0}else index++;render()};
 render();
 
-const musicButton=document.createElement('button');
-let audioCtx=null, musicTimer=null, musicOn=false, noteStep=0;
-const melody=[659.25,587.33,523.25,587.33,659.25,659.25,659.25,0,
-              587.33,587.33,587.33,0,659.25,783.99,783.99,0,
-              659.25,587.33,523.25,587.33,659.25,659.25,659.25,659.25,
-              587.33,587.33,659.25,587.33,523.25,0,0,0];
-function playNote(freq, start, duration){
- if(!freq || !audioCtx) return;
- const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
- const tone=audioCtx.createOscillator(), toneGain=audioCtx.createGain();
- osc.type='sine'; osc.frequency.setValueAtTime(freq,start);
- tone.type='triangle'; tone.frequency.setValueAtTime(freq*2,start);
- gain.gain.setValueAtTime(0.0001,start);
- gain.gain.exponentialRampToValueAtTime(0.075,start+0.025);
- gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
- toneGain.gain.setValueAtTime(0.0001,start);
- toneGain.gain.exponentialRampToValueAtTime(0.018,start+0.02);
- toneGain.gain.exponentialRampToValueAtTime(0.0001,start+duration*0.75);
- osc.connect(gain); gain.connect(audioCtx.destination);
- tone.connect(toneGain); toneGain.connect(audioCtx.destination);
- osc.start(start); osc.stop(start+duration+0.03);
- tone.start(start); tone.stop(start+duration+0.03);
-}
-function tickMusic(){
- if(!musicOn || !audioCtx) return;
- const now=audioCtx.currentTime;
- const freq=melody[noteStep % melody.length];
- playNote(freq,now,0.42);
- // Gentle alternating bass notes add a soft, child-friendly accompaniment.
- if(noteStep%4===0){
-   const bass=[261.63,196.00,220.00,174.61][Math.floor(noteStep/4)%4];
-   playNote(bass,now,0.78);
- }
- noteStep++;
-}
-async function startMusic(){
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass){musicButton.textContent='Música não suportada neste navegador';return;}
- audioCtx=audioCtx||new AudioContextClass();
- await audioCtx.resume();
- musicOn=true; noteStep=0; tickMusic();
- musicTimer=setInterval(tickMusic,430);
- musicButton.textContent='♫ Parar música';
-}
-function stopMusic(){
- musicOn=false;
- if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
- if(audioCtx) audioCtx.suspend();
- musicButton.textContent='♫ Ligar música';
-}
-musicButton.style.display='none';
-let musicStarted=false;
-async function startOnFirstInteraction(){
- if(musicStarted) return;
- musicStarted=true;
- try { await startMusic(); } catch(e) { musicStarted=false; }
-}
-document.addEventListener('pointerdown',startOnFirstInteraction,{once:true});
-document.addEventListener('keydown',startOnFirstInteraction,{once:true});
+
 
 </script>
 </body></html>
